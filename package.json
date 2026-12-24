@@ -1,0 +1,53 @@
+{
+  "name": "drifty-customer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Drifty — Thrift Different. Full-stack Neo-Brutalist thrift fashion e-commerce platform.",
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint src scripts tests",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "seed": "node scripts/seed.mjs",
+    "setup:admin": "node scripts/create-super-admin.mjs"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5.2.2",
+    "@tanstack/react-query": "^5.90.0",
+    "bcryptjs": "^3.0.2",
+    "cloudinary": "^2.9.0",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
+    "lucide-react": "^1.0.0",
+    "mongoose": "^9.0.0",
+    "motion": "^12.0.0",
+    "next": "^16.0.0",
+    "next-auth": "5.0.0-beta.32",
+    "nodemailer": "^7.0.0",
+    "razorpay": "^2.9.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.60.0",
+    "recharts": "^3.0.0",
+    "sonner": "^2.0.0",
+    "tailwind-merge": "^3.3.0",
+    "zod": "^4.0.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@tailwindcss/postcss": "^4.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "dotenv": "^17.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.0.0",
+    "mongodb-memory-server": "^10.2.0",
+    "postcss": "^8.5.0",
+    "tailwindcss": "^4.0.0",
+    "vitest": "^3.2.0"
+  }
+}
+

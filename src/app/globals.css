@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+@theme {
+  /* Color Palette */
+  --color-drifty-bg: #fffdf5;
+  --color-drifty-ink: #111111;
+  --color-drifty-lime: #d4ff3f;
+  --color-drifty-lavender: #b9a5ff;
+  --color-drifty-orange: #ff7849;
+  --color-drifty-pink: #ff90c2;
+  --color-drifty-sky: #a6ddff;
+  --color-drifty-white: #ffffff;
+  --color-drifty-muted: #f3f0e2;
+  --color-drifty-danger: #ff4747;
+  --color-drifty-success: #22c55e;
+
+  /* Typography */
+  --font-space-grotesk: "Space Grotesk";
+  --font-space-mono: "Space Mono";
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-sans: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Hard Offset Shadows */
+  --shadow-brutal-xs: 2px 2px 0px 0px #111111;
+  --shadow-brutal-sm: 3px 3px 0px 0px #111111;
+  --shadow-brutal: 4px 4px 0px 0px #111111;
+  --shadow-brutal-md: 5px 5px 0px 0px #111111;
+  --shadow-brutal-lg: 6px 6px 0px 0px #111111;
+  --shadow-brutal-xl: 8px 8px 0px 0px #111111;
+  --shadow-brutal-lime: 4px 4px 0px 0px #d4ff3f;
+
+  /* Radii */
+  --radius-brutal: 0.25rem;
+  --radius-card: 0.375rem;
+}
+
+:root {
+  --bg: #fffdf5;
+  --ink: #111111;
+  --lime: #d4ff3f;
+  --lavender: #b9a5ff;
+  --orange: #ff7849;
+  --pink: #ff90c2;
+  --sky: #a6ddff;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Accessible high-contrast keyboard focus */
+:focus-visible {
+  outline: 3px solid #111111;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #d4ff3f;
+}
+
+/* Neo-Brutalist utility classes */
+@layer utilities {
+  .brutal-border {
+    border: 2px solid #111111;
+  }
+  .brutal-border-3 {
+    border: 3px solid #111111;
+  }
+  .brutal-card {
+    border: 3px solid #111111;
+    box-shadow: 4px 4px 0px 0px #111111;
+    background-color: #ffffff;
+  }
+  .brutal-card-hover {
+    transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .brutal-card-hover:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px 0px #111111;
+  }
+  .brutal-press {
+    transition: transform 100ms ease, box-shadow 100ms ease, background-color 150ms ease;
+    touch-action: manipulation;
+  }
+  .brutal-press:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+  }
+  .brutal-press:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 0px 0px 0px 0px #111111 !important;
+  }
+  .bg-grid-dots {
+    background-image: radial-gradient(#111111 1.25px, transparent 1.25px);
+    background-size: 20px 20px;
+  }
+  .bg-grid-lines {
+    background-image:
+      linear-gradient(to right, rgba(17, 17, 17, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(17, 17, 17, 0.08) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .text-stroke-ink {
+    -webkit-text-stroke: 2px #111111;
+    color: transparent;
+  }
+  .sticker-rotate-neg {
+    transform: rotate(-3deg);
+  }
+  .sticker-rotate-pos {
+    transform: rotate(3deg);
+  }
+}
+
+/* Marquee Banner */
+@keyframes drifty-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: drifty-marquee 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-marquee-fast {
+  display: flex;
+  width: max-content;
+  animation: drifty-marquee 18s linear infinite;
+}
+
+/* Custom brutalist scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #fffdf5;
+  border-left: 2px solid #111111;
+}
+::-webkit-scrollbar-thumb {
+  background: #111111;
+  border: 2px solid #fffdf5;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d4ff3f;
+  border: 2px solid #111111;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-marquee,
+  .animate-marquee-fast {
+    animation: none;
+  }
+}
+
+/* Print styles for invoices & packing slips */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}

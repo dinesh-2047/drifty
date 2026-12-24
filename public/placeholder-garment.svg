@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <rect width="400" height="500" fill="#F3F0E2"/>
+  <rect x="24" y="24" width="352" height="452" fill="none" stroke="#111111" stroke-width="6" stroke-dasharray="14 10"/>
+  <path d="M145 140 L175 120 Q200 140 225 120 L255 140 L295 175 L265 215 L245 198 L245 340 L155 340 L155 198 L135 215 L105 175 Z" fill="#D4FF3F" stroke="#111111" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="130" y="380" width="140" height="36" fill="#111111"/>
+  <text x="200" y="405" font-family="monospace" font-size="18" font-weight="bold" fill="#D4FF3F" text-anchor="middle">DRIFTY 1-OF-1</text>
+</svg>
+
