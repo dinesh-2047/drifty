@@ -12,9 +12,23 @@ export default async function CategoryPage({ params, searchParams }) {
   const sp = await searchParams;
   const connected = await safeConnect();
   const cat = connected ? await Category.findOne({ slug }).lean() : null;
-  if (connected && !cat) notFound();
+  const knownSlugs = [
+    "t-shirts", "shirts", "hoodies", "sweatshirts", "sweaters",
+    "jackets", "jeans", "cargo-pants", "trousers", "shorts",
+    "dresses", "shoes", "caps", "bags", "accessories",
+  ];
+  if (connected && !cat && !knownSlugs.includes(slug)) notFound();
 
   const data = await queryProducts({ ...sp, category: slug });
+  const baseTitle = cat?.name || slug.replace(/-/g, " ");
+  const genderLabel =
+    sp.gender === "men"
+      ? "Men's "
+      : sp.gender === "women"
+      ? "Women's "
+      : sp.gender === "unisex"
+      ? "Unisex "
+      : "";
   return (
     <StorefrontShell>
       <Suspense fallback={null}>
@@ -22,7 +36,7 @@ export default async function CategoryPage({ params, searchParams }) {
           initialData={data}
           categories={data.categories}
           collections={data.collections}
-          title={cat?.name || slug.replace(/-/g, " ")}
+          title={`${genderLabel}${baseTitle}`}
           subtitle={cat?.description || "Curated pieces inspected and measured in cm & inches."}
           lockedParams={{ category: slug }}
           accent={cat?.accentColor || "#D4FF3F"}

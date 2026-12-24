@@ -232,7 +232,23 @@ export async function queryProducts(searchParams = {}) {
 
   if (searchParams.category) {
     const cat = await Category.findOne({ slug: searchParams.category }).select("_id").lean();
-    if (cat) filter.category = cat._id;
+    if (cat) {
+      filter.category = cat._id;
+    } else {
+      const [categories, collections] = await Promise.all([
+        Category.find({ isVisible: true }).sort({ displayOrder: 1 }).lean(),
+        Collection.find({ isVisible: true }).sort({ displayOrder: 1 }).lean(),
+      ]);
+      return {
+        products: [],
+        total: 0,
+        page,
+        limit,
+        totalPages: 0,
+        categories: serializeDoc(categories),
+        collections: serializeDoc(collections),
+      };
+    }
   }
 
   if (searchParams.collection) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -12,19 +12,21 @@ import {
   Menu,
   X,
   ChevronRight,
+  ChevronDown,
   Sparkles,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Misc";
 import { useCartStore } from "@/store/cart-store";
 import { useWishlistStore } from "@/store/wishlist-store";
 import SearchModal from "@/components/storefront/SearchModal";
+import MegaMenu, { DEFAULT_DEPT_GROUPS } from "@/components/storefront/MegaMenu";
 import { cn } from "@/utils/helpers";
 
 const NAV_LINKS = [
   { href: "/shop", label: "Shop" },
-  { href: "/men", label: "Men" },
-  { href: "/women", label: "Women" },
-  { href: "/unisex", label: "Unisex" },
+  { href: "/men", label: "Men", mega: "men" },
+  { href: "/women", label: "Women", mega: "women" },
+  { href: "/unisex", label: "Unisex", mega: "unisex" },
   { href: "/drops", label: "New Drops", highlight: true },
   { href: "/vintage", label: "Vintage" },
   { href: "/collections", label: "Collections" },
@@ -39,6 +41,25 @@ export default function Header({ announcements }) {
   const [annIdx, setAnnIdx] = useState(0);
   const [annDismissed, setAnnDismissed] = useState(false);
   const [fetchedAnnouncements, setFetchedAnnouncements] = useState([]);
+  const [activeMega, setActiveMega] = useState(null);
+  const [mobileDeptOpen, setMobileDeptOpen] = useState(null);
+  const [navData, setNavData] = useState(null);
+  const closeTimerRef = useRef(null);
+
+  const openMega = (gender) => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    setActiveMega(gender);
+  };
+
+  const scheduleCloseMega = () => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => setActiveMega(null), 140);
+  };
+
+  const closeMegaNow = () => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    setActiveMega(null);
+  };
 
   const openCart = useCartStore((s) => s.openCart);
   const cartCount = useCartStore((s) => s.itemCount());
@@ -64,7 +85,22 @@ export default function Header({ announcements }) {
         })
         .catch(() => {});
     }
+    fetch("/api/nav/categories")
+      .then((r) => r.json())
+      .then((j) => {
+        if (j?.data) setNavData(j.data);
+      })
+      .catch(() => {});
   }, [announcements]);
+
+  useEffect(() => {
+    if (!activeMega) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") closeMegaNow();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeMega]);
 
   const dismissAnnouncement = () => {
     setAnnDismissed(true);
@@ -83,6 +119,7 @@ export default function Header({ announcements }) {
 
   useEffect(() => {
     setMobileOpen(false);
+    closeMegaNow();
   }, [pathname]);
 
   const currentAnnouncement =
@@ -113,7 +150,10 @@ export default function Header({ announcements }) {
         ) : null}
 
         {/* Main Navbar */}
-        <div className="border-b-[3px] border-[#111111] bg-[#FFFDF5]">
+        <div
+          className="relative border-b-[3px] border-[#111111] bg-[#FFFDF5]"
+          onMouseLeave={scheduleCloseMega}
+        >
           <div className="max-w-[1440px] mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
             {/* Mobile Menu + Logo */}
             <div className="flex items-center gap-3">
@@ -143,20 +183,38 @@ export default function Header({ announcements }) {
                 const active =
                   pathname === link.href ||
                   (link.href !== "/" && pathname?.startsWith(link.href));
+                const megaOpen = link.mega && activeMega === link.mega;
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
+                    onMouseEnter={() =>
+                      link.mega ? openMega(link.mega) : scheduleCloseMega()
+                    }
+                    onFocus={() => (link.mega ? openMega(link.mega) : undefined)}
+                    onClick={closeMegaNow}
+                    aria-expanded={link.mega ? megaOpen : undefined}
+                    aria-haspopup={link.mega ? "true" : undefined}
                     className={cn(
-                      "px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider rounded-[4px] border-2 transition-colors whitespace-nowrap",
-                      active
+                      "inline-flex items-center gap-1 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider rounded-[4px] border-2 transition-colors whitespace-nowrap",
+                      megaOpen
+                        ? "bg-[#D4FF3F] text-[#111111] border-[#111111] shadow-[2px_2px_0px_#111111]"
+                        : active
                         ? "bg-[#111111] text-[#D4FF3F] border-[#111111]"
                         : link.highlight
                         ? "bg-[#D4FF3F] text-[#111111] border-[#111111] shadow-[2px_2px_0px_#111111] hover:bg-[#c5f02f]"
                         : "border-transparent text-[#111111] hover:border-[#111111] hover:bg-[#FFFFFF]"
                     )}
                   >
-                    {link.label}
+                    <span>{link.label}</span>
+                    {link.mega ? (
+                      <ChevronDown
+                        className={cn(
+                          "w-3.5 h-3.5 transition-transform duration-150",
+                          megaOpen && "rotate-180"
+                        )}
+                      />
+                    ) : null}
                   </Link>
                 );
               })}
@@ -217,6 +275,16 @@ export default function Header({ announcements }) {
               </Link>
             </div>
           </div>
+
+          {activeMega ? (
+            <MegaMenu
+              gender={activeMega}
+              navData={navData}
+              onNavigate={closeMegaNow}
+              onMouseEnter={() => openMega(activeMega)}
+              onMouseLeave={scheduleCloseMega}
+            />
+          ) : null}
         </div>
       </header>
 
@@ -246,19 +314,98 @@ export default function Header({ announcements }) {
             </div>
 
             <nav className="flex-1 p-4 space-y-2">
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={cn(
-                    "flex items-center justify-between px-4 py-3 font-bold uppercase text-sm border-2 border-[#111111] rounded-[4px] shadow-[3px_3px_0px_#111111]",
-                    link.highlight ? "bg-[#D4FF3F]" : "bg-[#FFFFFF]"
-                  )}
-                >
-                  <span>{link.label}</span>
-                  <ChevronRight className="w-4 h-4" />
-                </Link>
-              ))}
+              {NAV_LINKS.map((link) => {
+                const isExpanded = link.mega && mobileDeptOpen === link.mega;
+                const cats = navData?.categories || [];
+                const counts = link.mega
+                  ? navData?.countsByGender?.[link.mega] || {}
+                  : {};
+                return (
+                  <div key={link.href} className="space-y-1.5">
+                    <div className="flex items-stretch gap-1.5">
+                      <Link
+                        href={link.href}
+                        className={cn(
+                          "flex-1 flex items-center justify-between px-4 py-3 font-bold uppercase text-sm border-2 border-[#111111] rounded-[4px] shadow-[3px_3px_0px_#111111]",
+                          link.highlight ? "bg-[#D4FF3F]" : "bg-[#FFFFFF]"
+                        )}
+                      >
+                        <span>{link.label}</span>
+                        {!link.mega ? <ChevronRight className="w-4 h-4" /> : null}
+                      </Link>
+                      {link.mega ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMobileDeptOpen(isExpanded ? null : link.mega)
+                          }
+                          aria-label={`Expand ${link.label} categories`}
+                          aria-expanded={isExpanded}
+                          className={cn(
+                            "w-12 flex items-center justify-center border-2 border-[#111111] rounded-[4px] shadow-[3px_3px_0px_#111111] cursor-pointer",
+                            isExpanded ? "bg-[#D4FF3F]" : "bg-[#FFFFFF]"
+                          )}
+                        >
+                          <ChevronDown
+                            className={cn(
+                              "w-4 h-4 transition-transform",
+                              isExpanded && "rotate-180"
+                            )}
+                          />
+                        </button>
+                      ) : null}
+                    </div>
+
+                    {isExpanded ? (
+                      <div className="ml-2 p-2.5 bg-[#FFFFFF] border-2 border-[#111111] rounded-[4px] space-y-2">
+                        <div className="grid grid-cols-1 gap-1">
+                          {(cats.length > 0
+                            ? cats
+                            : (DEFAULT_DEPT_GROUPS[link.mega] || []).flatMap(
+                                (g) => g.items
+                              )
+                          ).map((c) => {
+                            const count =
+                              (c._id ? counts[c._id] : undefined) ??
+                              navData?.countsBySlug?.[link.mega]?.[c.slug] ??
+                              0;
+                            return (
+                              <Link
+                                key={c._id || c.slug}
+                                href={`/category/${c.slug}?gender=${link.mega}`}
+                                className="flex items-center justify-between px-2.5 py-1.5 text-xs font-bold rounded-[3px] hover:bg-[#D4FF3F]"
+                              >
+                                <span>{c.name}</span>
+                                <span
+                                  className={cn(
+                                    "font-mono text-[10px]",
+                                    count > 0
+                                      ? "font-bold text-[#111111]"
+                                      : "text-[#888888]"
+                                  )}
+                                >
+                                  {count}
+                                </span>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                        <div className="pt-2 border-t border-dashed border-[#111111]/30 flex flex-wrap gap-1.5">
+                          {[299, 499, 999].map((max) => (
+                            <Link
+                              key={max}
+                              href={`/shop?gender=${link.mega}&maxPrice=${max}`}
+                              className="px-2 py-1 bg-[#FFFDF5] border border-[#111111] font-mono text-[10px] font-bold uppercase"
+                            >
+                              Under ₹{max}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
 
               <div className="pt-4 mt-4 border-t-2 border-dashed border-[#111111] space-y-2">
                 <p className="font-mono text-[11px] font-bold uppercase text-[#555555] px-1">
