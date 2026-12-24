@@ -58,14 +58,14 @@ export function EmptyState({
 
 export function ProductCardSkeleton() {
   return (
-    <div className="border-[3px] border-[#111111] rounded-[6px] shadow-[4px_4px_0px_#111111] bg-[#FFFFFF] overflow-hidden">
-      <div className="aspect-[4/5] bg-[#F3F0E2] animate-pulse border-b-[3px] border-[#111111]" />
+    <div className="border-2 border-[#111111]/15 rounded-[4px] bg-[#FFFFFF] overflow-hidden">
+      <div className="aspect-[4/5] bg-[#F3F0E2] animate-pulse border-b border-[#111111]/10" />
       <div className="p-3.5 space-y-2.5">
-        <div className="h-3 w-20 bg-[#E5E0CC] animate-pulse" />
-        <div className="h-4 w-3/4 bg-[#E5E0CC] animate-pulse" />
+        <div className="h-3 w-16 rounded-[2px] bg-[#ECE8D9] animate-pulse" />
+        <div className="h-4 w-4/5 rounded-[2px] bg-[#E5E0CC] animate-pulse" />
         <div className="flex justify-between items-center pt-1">
-          <div className="h-5 w-16 bg-[#D4FF3F]/60 animate-pulse" />
-          <div className="h-5 w-12 bg-[#E5E0CC] animate-pulse" />
+          <div className="h-5 w-14 rounded-[2px] bg-[#E5E0CC] animate-pulse" />
+          <div className="h-8 w-8 rounded-[4px] bg-[#ECE8D9] animate-pulse" />
         </div>
       </div>
     </div>
