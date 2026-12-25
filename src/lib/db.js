@@ -7,9 +7,8 @@ const cached =
 export async function connectDB() {
   const uri = process.env.MONGODB_URI;
   if (!uri) {
-    throw new Error(
-      "MONGODB_URI is not configured. Copy .env.example to .env.local and add your MongoDB Atlas connection string."
-    );
+    console.error("[DB] Missing MONGODB_URI environment variable.");
+    throw new Error("Service is temporarily unavailable. Please try again shortly.");
   }
 
   if (cached.conn && mongoose.connection.readyState === 1) {

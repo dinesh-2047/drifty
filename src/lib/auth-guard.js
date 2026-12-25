@@ -30,7 +30,8 @@ export async function requireStaff(permission = null) {
 export function requireCronSecret(request) {
   const secret = process.env.CRON_SECRET;
   if (!secret) {
-    throw new AppError("CRON_SECRET is not configured on the server.", 500);
+    console.error("[Cron] Missing CRON_SECRET environment variable.");
+    throw new AppError("Scheduled service unavailable.", 500);
   }
   const authHeader = request.headers.get("authorization") || "";
   const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";

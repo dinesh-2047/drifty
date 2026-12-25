@@ -50,6 +50,9 @@ const AESTHETIC_COLORS = [
 export default async function HomePage() {
   const data = await getHomepageData();
   const { content, dbConnected } = data;
+  if (!dbConnected) {
+    console.error("[Drifty Storefront] Database connection unavailable.");
+  }
   const hero = content.hero || {};
   const categories = data.categories || [];
   const galleryImages = Array.isArray(content.galleryImages)
@@ -58,12 +61,12 @@ export default async function HomePage() {
 
   return (
     <StorefrontShell announcements={content.announcements}>
-      {/* Setup Banner when MongoDB isn't connected yet */}
+      {/* Subtle customer-facing maintenance notice when store data is temporarily unavailable */}
       {!dbConnected ? (
-        <div className="bg-[#FF7849] border-b-2 border-[#111111] px-4 py-2.5 text-center">
-          <p className="inline-flex items-center gap-2 font-mono text-xs font-bold text-[#111111]">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            Database not connected. Add <code>MONGODB_URI</code> in <code>.env</code> and refresh.
+        <div className="bg-[#111111] text-[#FFFDF5] border-b border-[#222222] px-4 py-2.5 text-center">
+          <p className="inline-flex items-center gap-2 text-xs font-medium">
+            <AlertCircle className="w-3.5 h-3.5 shrink-0 text-[#D4FF3F]" />
+            We&apos;re updating our catalog right now. Please check back in a few moments.
           </p>
         </div>
       ) : null}

@@ -30,9 +30,10 @@ const ALLOWED_FOLDERS = [
 
 export function createUploadSignature({ folder = "drifty/products", resourceType = "image" }) {
   if (!configureCloudinary()) {
+    console.error("[Cloudinary] Missing CLOUDINARY_* environment variables.");
     return {
       configured: false,
-      message: "Cloudinary credentials are not configured. Set CLOUDINARY_* env vars.",
+      message: "Media uploads are temporarily unavailable. Please try again shortly.",
     };
   }
 
@@ -62,7 +63,8 @@ export function createUploadSignature({ folder = "drifty/products", resourceType
 export async function deleteCloudinaryAsset(publicId, resourceType = "image") {
   if (!publicId) return { deleted: false };
   if (!configureCloudinary()) {
-    throw new AppError("Cloudinary is not configured.", 500);
+    console.error("[Cloudinary] Missing CLOUDINARY_* environment variables.");
+    throw new AppError("Media service is temporarily unavailable.", 503);
   }
   const res = await cloudinary.uploader.destroy(publicId, {
     resource_type: resourceType,

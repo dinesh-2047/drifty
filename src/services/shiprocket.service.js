@@ -59,8 +59,8 @@ export async function checkPincodeServiceability({ pincode, weightGrams = 350, c
       estimatedDeliveryDate: etaDate.toISOString(),
       shippingChargePaise: settings.shipping?.flatChargePaise ?? 7900,
       freeShippingThresholdPaise: settings.shipping?.freeThresholdPaise ?? 99900,
-      courierName: "Standard Courier (Manual Mode)",
-      message: `Deliverable in ${days}. Free shipping above ₹${Math.round(
+      courierName: "Standard Courier",
+      message: `Estimated delivery in ${days}. Free shipping above ₹${Math.round(
         (settings.shipping?.freeThresholdPaise ?? 99900) / 100
       )}.`,
     };
@@ -109,9 +109,9 @@ export async function createShipmentOrder(order, dimensions = { length: 30, brea
     return {
       provider: "manual",
       awbCode: `DRFMAN${Date.now().toString().slice(-8)}`,
-      courierName: "Manual Dispatch",
+      courierName: "Standard Courier",
       status: "created",
-      note: "Shiprocket credentials not configured. Using manual shipping mode.",
+      note: "Scheduled for standard courier dispatch.",
     };
   }
 

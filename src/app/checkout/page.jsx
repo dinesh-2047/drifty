@@ -164,7 +164,7 @@ export default function CheckoutPage() {
 
       if (!razorpay?.configured) {
         toast.info(
-          "Order reserved! Razorpay test keys aren't configured yet — view order status on the confirmation page."
+          "Your items are reserved! Online payment is temporarily unavailable — check your order status or choose Cash on Delivery."
         );
         clearCart();
         router.push(`/order-success/${order.orderNumber}?mode=pending_payment`);

@@ -35,7 +35,10 @@ export async function createRazorpayOrder({ amountPaise, receipt, notes = {} }) 
 
 export function verifyPaymentCallback({ razorpayOrderId, razorpayPaymentId, razorpaySignature }) {
   const secret = process.env.RAZORPAY_KEY_SECRET;
-  if (!secret) return { verified: false, reason: "RAZORPAY_KEY_SECRET not configured" };
+  if (!secret) {
+    console.error("[Razorpay] Missing RAZORPAY_KEY_SECRET.");
+    return { verified: false, reason: "Payment verification is temporarily unavailable." };
+  }
   const verified = verifyRazorpaySignature({
     orderId: razorpayOrderId,
     paymentId: razorpayPaymentId,
@@ -47,7 +50,10 @@ export function verifyPaymentCallback({ razorpayOrderId, razorpayPaymentId, razo
 
 export function verifyRazorpayWebhook({ rawBody, signature }) {
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-  if (!secret) return { verified: false, reason: "RAZORPAY_WEBHOOK_SECRET not configured" };
+  if (!secret) {
+    console.error("[Razorpay] Missing RAZORPAY_WEBHOOK_SECRET.");
+    return { verified: false, reason: "Payment webhook verification is temporarily unavailable." };
+  }
   return {
     verified: verifyWebhookSignature({ rawBody, signature, secret }),
   };
