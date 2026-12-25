@@ -47,11 +47,13 @@ const providers = [
 
       return {
         id: user._id.toString(),
-        name: user.name,
-        email: user.email,
-        image: user.avatar?.url || "",
-        role: user.role,
-        permissions: user.permissions || [],
+        name: String(user.name || ""),
+        email: String(user.email || ""),
+        image: String(user.avatar?.url || ""),
+        role: String(user.role || ROLES.CUSTOMER),
+        permissions: Array.isArray(user.permissions)
+          ? user.permissions.map(String)
+          : [],
       };
     },
   }),
@@ -124,20 +126,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         );
 
         user.id = dbUser._id.toString();
-        user.role = dbUser.role;
-        user.permissions = dbUser.permissions || [];
+        user.role = String(dbUser.role || ROLES.CUSTOMER);
+        user.permissions = Array.isArray(dbUser.permissions)
+          ? dbUser.permissions.map(String)
+          : [];
       }
       return true;
     },
     async jwt({ token, user, trigger, session }) {
       if (user) {
-        token.id = user.id;
-        token.role = user.role || ROLES.CUSTOMER;
-        token.permissions = user.permissions || [];
-        token.picture = user.image || token.picture;
+        token.id = String(user.id || "");
+        token.role = String(user.role || ROLES.CUSTOMER);
+        token.permissions = Array.isArray(user.permissions)
+          ? [...user.permissions].map(String)
+          : [];
+        token.picture = String(user.image || token.picture || "");
       }
       if (trigger === "update" && session?.name) {
-        token.name = session.name;
+        token.name = String(session.name);
       }
       return token;
     },
